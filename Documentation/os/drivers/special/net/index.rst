@@ -13,3 +13,4 @@ Network interface drivers
   ethernet.rst
   phy.rst
   vlan.rst
+  wireguard.rst
