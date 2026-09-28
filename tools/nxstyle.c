@@ -998,6 +998,15 @@ static const char *g_white_files[] =
   /* Skip libcxx support header (C++ file, not NuttX style) */
 
   "from_chars_support.h",
+
+  /* Skip the third-party X25519 used by the wg command: it comes from the
+   * STROBE project under MIT, and the algorithm body keeps that project's
+   * formatting so it can be diffed against its source.
+   * Ref: apps/system/wg/wg_x25519.c
+   */
+
+  "system/wg/wg_x25519.c",
+  "system/wg/wg_x25519.h",
   NULL
 };
 
