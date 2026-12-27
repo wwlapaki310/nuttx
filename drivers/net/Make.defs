@@ -81,6 +81,8 @@ ifeq ($(CONFIG_NET_BRIDGE),y)
   CSRCS += bridge.c
 endif
 
+include net/wireguard/Make.defs
+
 ifeq ($(CONFIG_NET_FTMAC100),y)
   CSRCS += ftmac100.c
 endif
