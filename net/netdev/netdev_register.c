@@ -360,9 +360,13 @@ int netdev_register(FAR struct net_driver_s *dev, enum net_lltype_e lltype)
             break;
 #endif
 
-#ifdef CONFIG_NET_TUN
+#if defined(CONFIG_NET_TUN) || defined(CONFIG_NET_WIREGUARD)
           case NET_LL_TUN:        /* Virtual Network Device (TUN) */
+#ifdef CONFIG_NET_TUN
             pktsize  = CONFIG_NET_TUN_PKTSIZE;
+#else
+            pktsize  = CONFIG_NET_WIREGUARD_PKTSIZE;
+#endif
             devfmt   = NETDEV_TUN_FORMAT;
             flags    = IFF_POINTOPOINT | IFF_NOARP | IFF_MULTICAST;
             break;

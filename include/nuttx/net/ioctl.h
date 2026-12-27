@@ -192,6 +192,20 @@
 
 #define SIOCDEVPRIVATE_END  (SIOCDEVPRIVATE + 15)
 
+/* WireGuard control (see include/nuttx/net/wireguard.h) ********************/
+
+/* These are encoded without an argument size on purpose.
+ * net_ioctl_arglen() takes the length from the encoding, and a usrsock
+ * daemon forwards every command whose length is known to its own device,
+ * so a sized command would never reach the local wgN device.
+ */
+
+#define SIOCSWGIF          _SIOC(0x0049)  /* Set WireGuard interface */
+#define SIOCGWGIF          _SIOC(0x004A)  /* Get WireGuard interface */
+#define SIOCSWGPEER        _SIOC(0x004B)  /* Add or update a peer */
+#define SIOCDWGPEER        _SIOC(0x004C)  /* Delete a peer */
+#define SIOCGWGPEER        _SIOC(0x004D)  /* Get a peer by index */
+
 /****************************************************************************
  * Public Type Definitions
  ****************************************************************************/
