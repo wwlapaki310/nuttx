@@ -73,8 +73,12 @@ void clock_systime_timespec(FAR struct timespec *ts)
     }
   else
     {
-      ts->tv_sec = 0;
-      ts->tv_nsec = 0;
+      /* The RTC is not enabled yet: report the scheduler tick counter, so
+       * that timers keep expiring.  A board that enables its RTC from a
+       * watchdog (CXD56_RTC_LATEINIT) depends on that.
+       */
+
+      clock_ticks2time(ts, clock_get_sched_ticks());
     }
 #elif defined(CONFIG_ALARM_ARCH) || \
       defined(CONFIG_TIMER_ARCH) || \
