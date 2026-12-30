@@ -53,6 +53,9 @@
 #include <errno.h>
 #include <poll.h>
 #include <debug.h>
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_TX_STALL
+#include <syslog.h>
+#endif
 
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -137,6 +140,12 @@ struct wg_netdev_s
   sq_queue_t txqueue;               /* Immutable outer UDP datagrams */
   unsigned int ntx;                 /* Queued plus in-flight datagrams */
   bool txblocked;                   /* wg_transmit() returned -EBUSY */
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_STOP_STALL
+  bool stop_stalled;                /* Test delay once per interface */
+#endif
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_TX_STALL
+  bool tx_stalled;                  /* Test delay with a datagram owned */
+#endif
 
   netpkt_queue_t rxqueue;           /* Decrypted packets for receive() */
   spinlock_t rxlock;
@@ -261,6 +270,27 @@ static void wg_flush_tx(FAR struct wg_netdev_s *priv)
         }
 
       DEBUGASSERT(!nxrmutex_is_hold(&dev->d_lock));
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_TX_STALL
+      if (!priv->tx_stalled && out->data[0] == WG_MSG_TRANSPORT_DATA &&
+          out->len > WG_DATA_HDRLEN + WG_AUTHTAG_LEN)
+        {
+          uint8_t before[WG_HASH_LEN];
+          uint8_t after[WG_HASH_LEN];
+          unsigned int pending;
+
+          priv->tx_stalled = true;
+          wg_hash(before, out->data, out->len);
+          syslog(LOG_WARNING, "wg test: output stall entered\n");
+          nxsig_usleep((WG_STOP_RETRIES + 7) * WG_STOP_WAIT_MSECS * 1000);
+          wg_hash(after, out->data, out->len);
+          DEBUGASSERT(timingsafe_bcmp(before, after, WG_HASH_LEN) == 0);
+          netdev_lock(dev);
+          pending = priv->ntx;
+          netdev_unlock(dev);
+          syslog(LOG_WARNING, "wg test: output owned %u\n", pending);
+          syslog(LOG_WARNING, "wg test: output stall left\n");
+        }
+#endif
 
       ret = psock_sendto(&priv->psock, out->data, out->len, MSG_DONTWAIT,
                          (FAR struct sockaddr *)&out->to, sizeof(out->to));
@@ -997,6 +1027,14 @@ static int wg_rx_thread(int argc, FAR char *argv[])
       netdev_unlock(&priv->lower.netdev);
       wg_flush_tx(priv);
     }
+
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_STOP_STALL
+  if (!priv->stop_stalled)
+    {
+      priv->stop_stalled = true;
+      nxsig_usleep((WG_STOP_RETRIES + 1) * WG_STOP_WAIT_MSECS * 1000);
+    }
+#endif
 
   nxsem_post(&priv->rxdone);
   return 0;

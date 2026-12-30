@@ -497,6 +497,34 @@ config NET_WIREGUARD_RXPRIORITY
 	int "Receive thread priority"
 	default 100
 
+config NET_WIREGUARD_DEBUG_TAI64N
+	bool "Testing: log generated handshake timestamps"
+	default n
+	---help---
+		Log the generated TAI64N value before handshake encryption for
+		reboot/replay tests. Does not change the clock or log keys.
+		Never enable in a real build.
+
+config NET_WIREGUARD_DEBUG_STOP_STALL
+	bool "Testing: stall the RX thread once on stop"
+	default n
+	---help---
+		For tests only. Makes the first receive thread sleep past the
+		ifdown stop timeout, so the stopping-state recovery path (a later
+		ifdown/ifup reaping a thread that outlived the stop wait) can be
+		exercised deterministically. Never enable in a real build.
+
+config NET_WIREGUARD_DEBUG_TX_STALL
+	bool "Testing: stall with an owned outbound datagram"
+	default n
+	depends on DEBUG_ASSERTIONS
+	---help---
+		For tests only. Hold the first non-empty transport datagram outside
+		the device lock past the stop timeout. Check that its contents did
+		not change while other contexts ran. This exercises ownership and
+		stop recovery, not the actual usrsock backend. Never enable in a
+		real build.
+
 endif # NET_WIREGUARD
 
 config NETDEV_LATEINIT

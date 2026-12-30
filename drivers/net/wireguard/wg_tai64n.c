@@ -170,5 +170,14 @@ out:
              "before bringing wg0 up.\n");
     }
 
+#ifdef CONFIG_NET_WIREGUARD_DEBUG_TAI64N
+  if (result)
+    {
+      syslog(LOG_INFO, "wg test: tai64n %08lx%08lx%08lx\n",
+             (unsigned long)(seconds >> 32),
+             (unsigned long)(seconds & UINT32_MAX), (unsigned long)nanos);
+    }
+#endif
+
   return result;
 }
