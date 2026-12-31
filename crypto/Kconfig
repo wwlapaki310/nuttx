@@ -251,9 +251,14 @@ config CRYPTO_SW_CURVE25519
 	bool "Software Curve25519 (DH)"
 	default n
 
+config CRYPTO_SW_BLAKE2S
+	bool "Software BLAKE2s"
+	default n
+
 config CRYPTO_RANDOM_POOL
 	bool "Entropy pool and strong random number generator"
 	default n
+	select CRYPTO_SW_BLAKE2S
 	---help---
 		Entropy pool gathers environmental noise from device drivers,
 		user-space, etc., and returns good random numbers, suitable

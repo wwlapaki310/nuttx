@@ -108,6 +108,10 @@ ifeq ($(CONFIG_CRYPTO_SW_CURVE25519),y)
   CRYPTO_CSRCS += curve25519.c
 endif
 
+ifeq ($(CONFIG_CRYPTO_SW_BLAKE2S),y)
+  CRYPTO_CSRCS += blake2s.c
+endif
+
 ifeq ($(CONFIG_CRYPTO_CRYPTODEV_SOFTWARE_CRYPTO),y)
   CRYPTO_CSRCS += siphash.c
   CRYPTO_CSRCS += bn.c
@@ -122,7 +126,6 @@ endif
 # Entropy pool random number generator
 
 ifeq ($(CONFIG_CRYPTO_RANDOM_POOL),y)
-  CRYPTO_CSRCS += blake2s.c
   CRYPTO_CSRCS += random_pool.c
 endif
 

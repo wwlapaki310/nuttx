@@ -105,6 +105,10 @@ if(CONFIG_CRYPTO)
     list(APPEND SRCS curve25519.c)
   endif()
 
+  if(CONFIG_CRYPTO_SW_BLAKE2S)
+    list(APPEND SRCS blake2s.c)
+  endif()
+
   if(CONFIG_CRYPTO_CRYPTODEV_SOFTWARE_CRYPTO)
     list(APPEND SRCS siphash.c bn.c)
     if(CONFIG_CRYPTO_SW_AES)
@@ -118,7 +122,6 @@ if(CONFIG_CRYPTO)
   # Entropy pool random number generator
 
   if(CONFIG_CRYPTO_RANDOM_POOL)
-    list(APPEND SRCS blake2s.c)
     list(APPEND SRCS random_pool.c)
   endif()
 
